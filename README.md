@@ -143,6 +143,8 @@ is left out because the printer ejects a blank sheet with it.
 Reports from other PRO-300 owners, and from owners of other recent Canon
 photo printers, are welcome.
 
+Yes, this was entirely vibe coded.  I am a hobby photographer and material damages estimator by trade, not a coder.  With that said, the colour is bang on and no banding, unlike the driverless process.
+
 ## Licence
 
 GPL-2.0-or-later (see `COPYING`). Canon's ICC profiles and media database
