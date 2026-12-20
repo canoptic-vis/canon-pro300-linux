@@ -1,0 +1,40 @@
+# Maintainer: pro300-driver contributors
+# Builds from the checkout this PKGBUILD lives in:  cd packaging && makepkg -si
+# Put Canon's PRO-300 Windows driver installer (pd__-win-pro_300-*.exe, free
+# from Canon's support site) in this directory first: the paper list and ICC
+# profiles are extracted from it at build time and are not redistributed.
+pkgname=canon-pro300-driver
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Native CUPS driver for the Canon imagePROGRAF PRO-300 (IVEC over the network)"
+arch=('x86_64' 'aarch64')
+license=('GPL-2.0-or-later')
+depends=('cups' 'libcupsfilters' 'python')
+makedepends=('gcc' 'pkgconf' '7zip' 'cabextract')
+optdepends=('avahi: network discovery of the printer')
+
+_src() { cd "$startdir/.."; }
+
+build() {
+  _src
+  local exe
+  exe=$(ls "$startdir"/pd__-win-pro_300-*.exe 2>/dev/null | head -1 || true)
+  if [ -z "$exe" ]; then
+    error "Put Canon's PRO-300 Windows driver installer (pd__-win-pro_300-*.exe) in $startdir"
+    return 1
+  fi
+  make canon-data CANON_EXE="$exe"
+  make filter ppd
+}
+
+check() {
+  _src
+  tests/run_offline.sh
+}
+
+package() {
+  _src
+  make DESTDIR="$pkgdir" PREFIX=/usr CUPS_SERVERBIN=/usr/lib/cups install
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 docs/PROTOCOL.md "$pkgdir/usr/share/doc/$pkgname/PROTOCOL.md"
+}

@@ -1,0 +1,38 @@
+# Allowlist: only the files listed below are part of the public project.
+# Canon's installers, anything extracted from them, disassembly, captures and
+# printer dumps (which carry serial numbers) must never be committed.
+/*
+!/.gitignore
+!/COPYING
+!/README.md
+!/Makefile
+!/install.sh
+!/src/
+!/ppd/
+!/tests/
+!/tools/
+!/docs/
+!/packaging/
+!/research/
+!/data/
+
+# Generated or extracted from Canon's files at build time
+/ppd/canon-pro300.ppd
+/ppd/*.tmp
+/data/*
+!/data/.keep
+/src/filter/rastertocanonpro300
+__pycache__/
+*.pyc
+
+# Only the two printer reports the build needs (no serial numbers in them)
+/research/*
+!/research/pro300-capability-print.xml
+!/research/pro300-media-info.xml
+
+# Personal session notes
+/docs/NEXT.md
+
+# Packaging work files and Canon's installer if placed there
+/packaging/*
+!/packaging/PKGBUILD

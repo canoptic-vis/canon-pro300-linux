@@ -1,0 +1,243 @@
+#!/usr/bin/python3
+"""CUPS backend for the Canon imagePROGRAF PRO-300 (native IVEC driver).
+
+Device URI:  canonpro300://HOST[:PORT]       (PORT is the raw port, default 9100)
+
+* Discovery (no arguments): finds PRO-300s with avahi-browse.
+* Printing: waits until the printer is free, streams the job from the
+  rastertocanonpro300 / commandtocanonpro300 filters to the raw port, and
+  keeps CUPS up to date with ink levels and printer state over the printer's
+  HTTP control channel while the job runs and until the paper is out.
+
+SPDX-License-Identifier: GPL-2.0-or-later
+"""
+
+import os
+import signal
+import socket
+import subprocess
+import sys
+import threading
+import time
+
+sys.path.insert(0, os.environ.get("PRO300_LIBDIR", "/usr/share/canon-pro300/python"))
+from canonpro300 import ivec, status  # noqa: E402
+
+CUPS_BACKEND_OK, CUPS_BACKEND_FAILED, CUPS_BACKEND_RETRY = 0, 1, 6
+MODEL = "Canon PRO-300"
+DEVICE_ID = "MFG:Canon;CMD:IVEC;MDL:PRO-300 series;CLS:PRINTER;DES:Canon PRO-300 series;"
+
+canceled = threading.Event()
+
+
+def log(msg):
+    sys.stderr.write(msg + "\n")
+    sys.stderr.flush()
+
+
+# ---------------------------------------------------------------------------
+
+def discover():
+    """List PRO-300s on the network for lpinfo/printer setup tools."""
+    try:
+        out = subprocess.run(["avahi-browse", "-rtp", "_ipp._tcp"], capture_output=True,
+                             text=True, timeout=8).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return
+    seen = set()
+    for line in out.splitlines():
+        f = line.split(";")
+        if len(f) < 10 or f[0] != "=" or f[2] != "IPv4":
+            continue
+        txt = f[9]
+        if "PRO-300" not in txt:
+            continue
+        host = f[6].rstrip(".")
+        if host in seen:
+            continue
+        seen.add(host)
+        name = f[3].replace("\\032", " ")
+        print('network canonpro300://%s "%s" "%s (%s)" "%s" ""' % (host, MODEL, name, host, DEVICE_ID))
+        sys.stdout.flush()
+
+
+# ---------------------------------------------------------------------------
+
+class Monitor(threading.Thread):
+    """Polls printer status on the control channel and reports it to CUPS."""
+
+    def __init__(self, host):
+        super().__init__(daemon=True)
+        self.host = host
+        self.stop = threading.Event()
+        self.last_reasons = set()
+        self.last_markers = None
+        self.state = None
+        self.jobinfo = None
+        self.lock = threading.Lock()
+
+    def poll(self):
+        with ivec.Chmp(self.host, timeout=10) as c:
+            r = c.command(ivec.get_status())
+        st = ivec.Status.from_response(r)
+        reasons = set(status.reasons(r))
+        markers = status.ink_report(st)
+        if markers != self.last_markers:
+            for line in markers:
+                log(line)
+            self.last_markers = markers
+        for gone in self.last_reasons - reasons:
+            log("STATE: -" + gone)
+        if reasons - self.last_reasons:
+            log("STATE: +" + ",".join(sorted(reasons - self.last_reasons)))
+        self.last_reasons = reasons
+        with self.lock:
+            self.state = st.status
+            self.jobinfo = [j for j in st.jobs if j]
+        if any(x.endswith("-error") for x in reasons):
+            log("INFO: Printer reports: %s" % ", ".join(sorted(reasons)))
+        return st
+
+    def run(self):
+        while not self.stop.is_set():
+            try:
+                self.poll()
+            except (OSError, ivec.ChmpError, ValueError) as e:
+                log("DEBUG: status poll failed: %s" % e)
+            self.stop.wait(4)
+
+    def idle(self):
+        with self.lock:
+            return self.state == "idle" or (self.state is not None and not self.jobinfo
+                                             and self.state != "processing")
+
+
+def wait_until_free(host):
+    """Wait while the printer is busy with someone else's job."""
+    warned = False
+    while not canceled.is_set():
+        try:
+            with ivec.Chmp(host, timeout=10) as c:
+                st = ivec.Status.from_response(c.command(ivec.get_status()))
+        except (OSError, ivec.ChmpError, ValueError) as e:
+            log("DEBUG: status check failed (%s); sending anyway" % e)
+            return
+        if st.status not in ("processing", "busying", "canceling") and not any(st.jobs):
+            if warned:
+                log("STATE: -com.canon-printer-busy-report")
+            return
+        if not warned:
+            log("INFO: Printer is busy, waiting")
+            log("STATE: +com.canon-printer-busy-report")
+            warned = True
+        time.sleep(5)
+
+
+def send(host, port, src):
+    log("INFO: Connecting to printer")
+    for attempt in range(60):
+        try:
+            sock = socket.create_connection((host, port), timeout=30)
+            break
+        except OSError as e:
+            if canceled.is_set():
+                return CUPS_BACKEND_FAILED
+            log("INFO: Printer not reachable (%s), retrying" % e)
+            time.sleep(5)
+    else:
+        return CUPS_BACKEND_RETRY
+
+    log("STATE: -connecting-to-device")
+    log("INFO: Sending data to printer")
+    sent = 0
+    try:
+        sock.settimeout(300)
+        while not canceled.is_set():
+            chunk = src.read(256 * 1024)
+            if not chunk:
+                break
+            sock.sendall(chunk)
+            sent += len(chunk)
+            log("DEBUG: sent %d bytes" % sent)
+        if canceled.is_set():
+            # Make sure the printer abandons the job rather than waiting for data.
+            try:
+                sock.sendall(ivec.cancel_job())
+            except OSError:
+                pass
+        try:
+            sock.shutdown(socket.SHUT_WR)
+        except OSError:
+            pass
+    except OSError as e:
+        log("ERROR: Lost connection to printer: %s" % e)
+        return CUPS_BACKEND_RETRY
+    finally:
+        sock.close()
+    log("DEBUG: job data complete, %d bytes" % sent)
+    return CUPS_BACKEND_OK
+
+
+def main(argv):
+    if len(argv) == 1:
+        discover()
+        return CUPS_BACKEND_OK
+    if len(argv) not in (6, 7):
+        log("Usage: %s job-id user title copies options [file]" % argv[0])
+        return CUPS_BACKEND_FAILED
+
+    uri = os.environ.get("DEVICE_URI", "")
+    try:
+        hostport, opts = ivec.split_device_uri(uri)
+    except ValueError as e:
+        log("ERROR: %s" % e)
+        return CUPS_BACKEND_FAILED
+    host, _, port = hostport.partition(":")
+    port = int(port or ivec.RAW_PORT)
+
+    signal.signal(signal.SIGTERM, lambda *a: canceled.set())
+    src = open(argv[6], "rb") if len(argv) == 7 else sys.stdin.buffer
+
+    # A job may be empty (e.g. a ReportLevels command): just report status.
+    first = src.read(1)
+    mon = Monitor(host)
+    if not first:
+        try:
+            mon.poll()
+        except (OSError, ivec.ChmpError, ValueError) as e:
+            log("DEBUG: status poll failed: %s" % e)
+        return CUPS_BACKEND_OK
+
+    wait_until_free(host)
+
+    class Prefixed:
+        def __init__(self, head, rest):
+            self.head, self.rest = head, rest
+
+        def read(self, n):
+            if self.head:
+                h, self.head = self.head, b""
+                return h + self.rest.read(n - len(h))
+            return self.rest.read(n)
+
+    mon.start()
+    rc = send(host, port, Prefixed(first, src))
+
+    if rc == CUPS_BACKEND_OK and opts.get("waitjob", "true") != "false" and not canceled.is_set():
+        # Hold the CUPS job until the printer has finished with the paper,
+        # so the queue's state and the printer's agree.
+        log("INFO: Printing")
+        time.sleep(6)
+        deadline = time.time() + 30 * 60
+        while time.time() < deadline and not canceled.is_set():
+            if mon.idle():
+                break
+            time.sleep(3)
+    mon.stop.set()
+    if rc == CUPS_BACKEND_OK:
+        log("INFO: Ready to print.")
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

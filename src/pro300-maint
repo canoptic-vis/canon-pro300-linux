@@ -1,0 +1,164 @@
+#!/usr/bin/python3
+"""Canon PRO-300 maintenance and status tool.
+
+  pro300-maint [-H HOST] status          printer state, ink levels, loaded paper
+  pro300-maint [-H HOST] ink             ink levels only
+  pro300-maint [-H HOST] nozzle-check    print the nozzle check pattern (plain A4/Letter, rear tray)
+  pro300-maint [-H HOST] clean [--deep] [--group all|group1|group2]
+  pro300-maint discover                  find PRO-300s on the network
+  pro300-maint [-H HOST] capability DIR  save the printer's capability and media list
+                                         (to regenerate the PPD for other firmware)
+
+HOST defaults to $PRO300_HOST, then the first canonpro300:// queue in CUPS.
+
+SPDX-License-Identifier: GPL-2.0-or-later
+"""
+
+import argparse
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import time
+
+sys.path.insert(0, os.environ.get("PRO300_LIBDIR", "/usr/share/canon-pro300/python"))
+from canonpro300 import ivec, status  # noqa: E402
+
+MEDIA_DB = os.environ.get("PRO300_MEDIA", "/usr/share/canon-pro300/media.json")
+BAR = 20
+
+
+def find_host():
+    if os.environ.get("PRO300_HOST"):
+        return os.environ["PRO300_HOST"]
+    try:
+        out = subprocess.run(["lpstat", "-v"], capture_output=True, text=True, timeout=5).stdout
+        m = re.search(r"canonpro300://([^/:\s]+)", out)
+        if m:
+            return m.group(1)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    sys.exit("No printer given: use -H HOST, set PRO300_HOST, or add a canonpro300:// queue.")
+
+
+def media_names():
+    try:
+        db = json.load(open(MEDIA_DB, encoding="utf-8"))["media"]
+        return {m["uuid"]: m["names"].get("EN", m["id"]) for m in db}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+def get_status(host):
+    with ivec.Chmp(host) as c:
+        r = c.command(ivec.get_status())
+    return r, ivec.Status.from_response(r)
+
+
+def show_ink(st):
+    for i in st.inks:
+        lvl = max(i.level, 0)
+        bar = "#" * round(lvl * BAR / 100)
+        flag = {"error": "  EMPTY", "warning": "  low"}.get(i.icon, "")
+        print("  %-4s %-17s [%-*s] %3d%%%s" % (i.color, ivec.INK_NAMES.get(i.color, ""), BAR, bar, lvl, flag))
+
+
+def cmd_status(host, _args):
+    r, st = get_status(host)
+    print("Printer %s: %s%s" % (host, st.status, " (%s)" % st.detail if st.detail else ""))
+    reasons = status.reasons(r)
+    if reasons:
+        print("  " + ", ".join(reasons))
+    names = media_names()
+    for bin_, p in st.current_paper.items():
+        label = {"inputbin_p1": "Rear tray", "inputbin_p2": "Manual feed"}.get(bin_, bin_)
+        paper = names.get(p.get("current_custom_papertype", ""), p.get("current_custom_papertype") or p.get("currentpapertype", "?"))
+        print("  %s: %s, %s" % (label, paper, p.get("currentpapersize", "?")))
+    print("Ink:")
+    show_ink(st)
+    return 0
+
+
+def cmd_ink(host, _args):
+    _, st = get_status(host)
+    show_ink(st)
+    return 0
+
+
+def send_job(host, data, what):
+    _, st = get_status(host)
+    if st.status in ("processing", "busying") or any(st.jobs):
+        sys.exit("The printer is busy; try again when it has finished.")
+    with socket.create_connection((host, ivec.RAW_PORT), timeout=30) as s:
+        s.sendall(data)
+        s.shutdown(socket.SHUT_WR)
+    print("%s sent. Waiting for the printer..." % what)
+    time.sleep(5)
+    for _ in range(120):
+        _, st = get_status(host)
+        if st.status != "processing" and not any(st.jobs):
+            break
+        time.sleep(3)
+    print("Done (printer: %s)." % st.status)
+    return 0
+
+
+def cmd_nozzle(host, _args):
+    return send_job(host, ivec.maintenance_job(ivec.test_print("nozzle_check")), "Nozzle check")
+
+
+def cmd_clean(host, args):
+    kind = "deep" if args.deep else "regular"
+    return send_job(host, ivec.maintenance_job(ivec.cleaning(kind, args.group)),
+                    "%s cleaning (%s)" % (kind.capitalize(), args.group))
+
+
+def cmd_capability(host, args):
+    os.makedirs(args.dir, exist_ok=True)
+    with ivec.Chmp(host) as c:
+        for name, cmd in (("pro300-capability-print.xml", ivec.get_capability("print")),
+                          ("pro300-media-info.xml", ivec.get_capability("media", "media_info"))):
+            r = c.command(cmd)
+            if not r.ok:
+                sys.exit("%s failed: %s %s" % (name, r.response, r.detail))
+            with open(os.path.join(args.dir, name), "wb") as f:
+                f.write(r.raw[r.raw.find(b"<?xml"):])
+            print("saved", os.path.join(args.dir, name))
+    return 0
+
+
+def cmd_discover(_host, _args):
+    here = os.path.dirname(os.path.abspath(__file__))
+    for path in ("/usr/lib/cups/backend/canonpro300", os.path.join(here, "backend", "canonpro300")):
+        if os.path.exists(path):
+            return subprocess.call([sys.executable, path])
+    sys.exit("canonpro300 backend not found")
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Canon PRO-300 status and maintenance")
+    ap.add_argument("-H", "--host")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("status")
+    sub.add_parser("ink")
+    sub.add_parser("nozzle-check")
+    c = sub.add_parser("clean")
+    c.add_argument("--deep", action="store_true", help="deep cleaning (uses much more ink)")
+    c.add_argument("--group", default="all", choices=["all", "group1", "group2"])
+    sub.add_parser("discover")
+    cp = sub.add_parser("capability")
+    cp.add_argument("dir")
+    args = ap.parse_args()
+    fn = {"status": cmd_status, "ink": cmd_ink, "nozzle-check": cmd_nozzle,
+          "clean": cmd_clean, "discover": cmd_discover, "capability": cmd_capability}[args.cmd]
+    host = None if args.cmd == "discover" else (args.host or find_host())
+    try:
+        return fn(host, args)
+    except (OSError, ivec.ChmpError) as e:
+        sys.exit("Cannot talk to the printer at %s: %s" % (host, e))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

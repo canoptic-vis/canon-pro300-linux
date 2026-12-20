@@ -1,0 +1,79 @@
+#!/usr/bin/python3
+"""CUPS command filter for the Canon PRO-300.
+
+Handles the printer commands CUPS and desktop printer tools send
+(application/vnd.cups-command):
+
+  Clean all            -> regular print head cleaning (all ink groups)
+  Clean deep           -> deep cleaning (uses much more ink)
+  PrintSelfTestPage    -> nozzle check pattern (rear tray, A4/Letter plain paper)
+  ReportLevels         -> ink levels and state, read over the control channel
+
+Maintenance jobs are written to stdout for the canonpro300 backend.
+
+SPDX-License-Identifier: GPL-2.0-or-later
+"""
+
+import os
+import sys
+
+sys.path.insert(0, os.environ.get("PRO300_LIBDIR", "/usr/share/canon-pro300/python"))
+from canonpro300 import ivec, status  # noqa: E402
+
+
+def log(msg):
+    sys.stderr.write(msg + "\n")
+    sys.stderr.flush()
+
+
+def report_levels():
+    uri = os.environ.get("DEVICE_URI", "")
+    try:
+        host = ivec.split_device_uri(uri)[0].split(":")[0]
+        with ivec.Chmp(host, timeout=10) as c:
+            r = c.command(ivec.get_status())
+    except (ValueError, OSError, ivec.ChmpError) as e:
+        log("ERROR: Unable to read printer status: %s" % e)
+        return 1
+    st = ivec.Status.from_response(r)
+    for line in status.ink_report(st):
+        log(line)
+    reasons = status.reasons(r)
+    if reasons:
+        log("STATE: +" + ",".join(reasons))
+    low = ["%s %d%%" % (ivec.INK_NAMES.get(i.color, i.color), i.level) for i in st.inks if i.level <= 10]
+    log("INFO: " + ("Low ink: " + ", ".join(low) if low else "Ink levels OK"))
+    return 0
+
+
+def main(argv):
+    if len(argv) not in (6, 7):
+        log("Usage: %s job-id user title copies options [file]" % argv[0])
+        return 1
+    src = open(argv[6], encoding="utf-8", errors="replace") if len(argv) == 7 else sys.stdin
+    job = []
+    rc = 0
+    for line in src:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        cmd, _, arg = line.partition(" ")
+        if cmd == "Clean":
+            kind = "deep" if arg.strip().lower() == "deep" else "regular"
+            log("INFO: %s cleaning" % kind.capitalize())
+            job.append(ivec.maintenance_job(ivec.cleaning(kind)))
+        elif cmd == "PrintSelfTestPage":
+            log("INFO: Printing nozzle check pattern")
+            job.append(ivec.maintenance_job(ivec.test_print("nozzle_check")))
+        elif cmd == "ReportLevels":
+            rc = report_levels() or rc
+        else:
+            log("ERROR: Unsupported command \"%s\"" % line)
+            rc = 1
+    sys.stdout.buffer.write(b"".join(job))
+    sys.stdout.flush()
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

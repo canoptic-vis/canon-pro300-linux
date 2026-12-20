@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<cmd xmlns:ivec="http://www.canon.com/ns/cmd/2008/07/common/">
+<ivec:contents>
+<ivec:operation>GetCapabilityResponse</ivec:operation>
+<ivec:param_set servicetype="media">
+<ivec:response>OK</ivec:response>
+<ivec:response_detail/>
+<ivec:format>media_info</ivec:format>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000000044">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002067">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000000129">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002005">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-0000000000CC">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-00000000001A">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002091">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-00000000015D">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>4</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-00000000015E">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>4</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000004028">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>4</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002068">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002090">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002066">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000000153">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>3</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000000154">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>3</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000004016">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>5</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000004005">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>3</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000000160">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>2</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002012">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002013">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002015">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002093">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002094">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002017">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002018">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+<ivec:media_info papertype="custom-media-type-canon-custom" custom_papertype="custom-media-type-canon-00000000-0000-0000-0000-000000002098">
+<ivec:calibration_support>none</ivec:calibration_support>
+<ivec:target_datetime/>
+<ivec:ink_rank>0</ivec:ink_rank>
+</ivec:media_info>
+</ivec:param_set>
+</ivec:contents>
+</cmd>
+
