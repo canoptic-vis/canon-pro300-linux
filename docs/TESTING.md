@@ -18,8 +18,8 @@ python3 tools/testchart.py 4x6 chart-4x6.pdf       # also 5x7, 8x10, 13x19, Lett
 ```
 
 It has the paper's shape, so print it with "fit to page". It contains colour
-patches including six skin tones, a grey wedge, fine shadow (0–30) and
-highlight (225–255) steps, smooth gradients for banding, and 1 mm red/white
+patches including six skin tones, a grey wedge, fine shadow (0–60) and
+highlight (195–255) steps, smooth gradients for banding, and 1 mm red/white
 edge bands to check borderless overhang and alignment.
 
 Print it, for example on 4x6 Pro Luster, borderless:
@@ -55,7 +55,7 @@ lp -d Canon_PRO-300 -o PageSize=4x6.Fullbleed -o MediaType=PhotoPaperProLuster -
 |---|---|---|
 | Colour, printer-managed (default) | `CNColorProcessing=Default` | ✅ on glossy and plain |
 | Colour adjustments (cyan, magenta, yellow, brightness, contrast) | `CNCyan=-10` etc. | ✅ on plain |
-| Application-managed colour with Canon's ICC profile | `CNColorProcessing=none` | ⬜ ★ (see below) |
+| Application-managed colour with Canon's ICC profile | `CNColorProcessing=none` | ✅ on Glossy II A 4x6; other papers ⬜ ★ (see below) |
 | B&W neutral | `ColorModel=Gray` | ✅ on glossy |
 | B&W warm / cool | `ColorModel=Gray CNMonoTone=Warm` | ✅ on glossy |
 | B&W on matte or fine art | | ⬜ |
@@ -85,6 +85,14 @@ If you own a spectrophotometer (i1, ColorMunki, Spyder Print…), measured
 results of either mode are especially welcome: so far colour has only been
 judged by eye.
 
+First result (2026-12-20, Photo Paper Plus Glossy II A, 4x6, Canon's profile,
+relative colorimetric + black point compensation): side by side with the
+printer-managed print, all colours looked visually identical except yellow,
+which was slightly flatter (possibly a weak yellow cartridge, or the profile
+clipping sRGB yellow to the paper's gamut), and a subtle shift in the
+shadows. On glossy paper under room light the darkest shadow steps are hard
+to tell apart in either mode.
+
 ## What to report
 
 Open an issue with the "Test report" form, or include:
@@ -96,7 +104,8 @@ Open an issue with the "Test report" form, or include:
 * **Paper, size, tray, borderless or not, colour mode:** and the exact command
   or the dialog settings (`lpoptions -p Canon_PRO-300` shows the queue's defaults)
 * **Result:** ✅ fine, or what is wrong: shifted colours or skin tones,
-  crushed shadows (steps 0–30 merging), banding, white edges on borderless,
+  crushed shadows (shadow steps merging higher up than on
+  a comparable print; the darkest few always merge), banding, white edges on borderless,
   misalignment, blank or rejected sheet
 * **A photo or scan of the print** if anything looks off, taken in daylight,
   ideally next to the chart on screen

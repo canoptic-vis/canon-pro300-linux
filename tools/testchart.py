@@ -11,8 +11,9 @@ cropped or letterboxed). It holds:
   * 1 mm edge bands on all four sides: on a borderless print the outermost
     bands are cut off by the overhang, so the count left shows how much was lost
   * colour patches: primaries, secondaries, skin tones, sky, foliage
-  * a 21-step grey wedge, plus fine steps in the shadows (0-30) and
-    highlights (225-255) to show crushed shadows or blown highlights
+  * a 21-step grey wedge, plus fine steps in the shadows (0-60) and
+    highlights (195-255): note where steps start to separate, to compare
+    shadow and highlight detail between settings
   * smooth grey and hue gradients, to show banding
 All values are sRGB.
 """
@@ -94,10 +95,10 @@ def chart(w_in, h_in, label):
     bh = H * 0.045
     d.text((x0, y), "grey wedge, 0-255 in 21 steps", font=f, fill="black"); y += 26 * u
     y = wedge([round(255 * i / 20) for i in range(21)], y, bh, 2)
-    d.text((x0, y), "shadow detail 0-30 (each step should be distinct)", font=f, fill="black"); y += 26 * u
-    y = wedge(list(range(0, 32, 2)), y, bh)
-    d.text((x0, y), "highlight detail 225-255", font=f, fill="black"); y += 26 * u
-    y = wedge(list(range(225, 256, 2)), y, bh)
+    d.text((x0, y), "shadow detail 0-60 (the darkest steps merge on most papers)", font=f, fill="black"); y += 26 * u
+    y = wedge(list(range(0, 64, 4)), y, bh)
+    d.text((x0, y), "highlight detail 195-255 (the lightest steps merge into paper white)", font=f, fill="black"); y += 26 * u
+    y = wedge(list(range(195, 256, 4)), y, bh)
 
     # Smooth gradients for banding
     gh = H * 0.04

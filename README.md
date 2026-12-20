@@ -129,10 +129,11 @@ tools/parse_job.py JOB.bin --save DIR   # decode a job stream and save its pages
 
 ## Status
 
-Tested on one PRO-300 (firmware 2.000) on 2026-12-18 and 19. Confirmed on
+Tested on one PRO-300 (firmware 2.000), 2026-12-18 to 20. Confirmed on
 paper: plain Letter (standard, draft, colour, mono, colour adjustments,
 multi-page), borderless 4x6 photo paper, black-and-white photo with warm and
-cool tone, and printing from desktop applications. Status, ink levels,
+cool tone, application-managed colour with Canon's ICC profile (4x6 glossy),
+and printing from desktop applications. Status, ink levels,
 discovery, nozzle check and cleaning work.
 
 Not yet confirmed on paper: fine-art papers and the manual feed, the

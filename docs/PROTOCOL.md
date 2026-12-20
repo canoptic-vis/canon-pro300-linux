@@ -198,6 +198,14 @@ values and order in 22 matched cases), except for Canon's internal extras.
   fine in 8-bit, so 16-bit pages themselves are the likely problem. The driver
   sends 8-bit, as Canon's does.
 
+2026-12-20, application-managed colour: the test chart converted on the
+computer with Canon's `CN_PRO-300_G1_PhotoPaperPlusGlossyIIA.icc` (relative
+colorimetric + black point compensation) and sent with
+`printcolormode_intent` none matches the printer-managed (`pro`) print by eye,
+apart from slightly flatter yellow and a subtle shadow shift. Offline, CUPS
+and the filter pass the converted pixel values to the printer unchanged.
+Canon's own driver also sends `none` for its ICM mode.
+
 ## Not yet confirmed on paper
 
 * `tone_y` direction on paper.
