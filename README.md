@@ -140,8 +140,10 @@ magenta/green tone axis, paper gap and drying time other than auto, custom
 sizes, and sizes other than Letter and 4x6. The largest borderless overhang
 is left out because the printer ejects a blank sheet with it.
 [docs/PROTOCOL.md](docs/PROTOCOL.md) tracks exactly what is confirmed.
-Reports from other PRO-300 owners, and from owners of other recent Canon
-photo printers, are welcome.
+**Testers wanted:** [docs/TESTING.md](docs/TESTING.md) lists which paper,
+size and colour combinations still need a real print, has a standard test
+chart (`tools/testchart.py`), and says what to report. Reports from owners of
+other recent Canon photo printers are welcome too.
 
 Yes, this was entirely vibe coded.  I am a hobby photographer and material damages estimator by trade, not a coder.  With that said, the colour is bang on and no visible banding in real photos, unlike the driverless process.
 

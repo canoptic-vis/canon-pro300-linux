@@ -1,0 +1,86 @@
+name: Test report
+description: Report a print made with the driver (good or bad). See docs/TESTING.md.
+title: "Test: <paper>, <size>, <borderless?>, <colour/B&W>"
+labels: ["test report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for spending ink on this! Please print the standard chart
+        (`python3 tools/testchart.py SIZE chart.pdf`, see docs/TESTING.md) so
+        results can be compared.
+  - type: input
+    id: driver
+    attributes:
+      label: Driver version
+      placeholder: v0.1.0, or the output of git rev-parse --short HEAD
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Distro and CUPS version
+      placeholder: Fedora 41, CUPS 2.4.11 (cups-config --version)
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Printer firmware
+      placeholder: from the printer's web page or control panel, e.g. 2.000
+  - type: input
+    id: paper
+    attributes:
+      label: Paper, size and tray
+      placeholder: Canon Pro Luster, 8x10, rear tray
+    validations:
+      required: true
+  - type: dropdown
+    id: borderless
+    attributes:
+      label: Borderless
+      options: ["No", "Yes, overhang None", "Yes, overhang Small", "Yes, overhang Medium (default)"]
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Colour mode
+      options:
+        - Colour, printer-managed (default)
+        - Colour, application-managed with Canon ICC profile (CNColorProcessing=none)
+        - B&W neutral
+        - B&W warm
+        - B&W cool
+        - B&W with custom tone
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How you printed
+      description: The lp command, or the application and print dialog settings.
+      render: shell
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Good, nothing wrong
+        - Colour or skin tones off
+        - Shadows crushed or highlights blown
+        - Banding
+        - White edges on a borderless print
+        - Misaligned or cropped
+        - Blank, rejected or error
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details and photo
+      description: |
+        What looks off, compared with the chart on screen. Attach a photo (in
+        daylight) or a scan of the print. For a failed job, include the CUPS
+        log lines described in docs/TESTING.md.

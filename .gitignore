@@ -4,6 +4,7 @@
 /*
 !/.gitignore
 !/COPYING
+!/.github/
 !/README.md
 !/Makefile
 !/install.sh
