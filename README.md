@@ -25,7 +25,7 @@ protocol (IVEC), the same way Canon's Windows and macOS drivers do.
 
 ## Install
 
-Requirements: CUPS with libcups headers, libcupsfilters (for PDF/image
+Requirements: CUPS with libcups headers, cups-filters (for PDF/image
 rasterizing), Python 3, a C compiler, 7z and cabextract. Optional: avahi
 (discovery).
 

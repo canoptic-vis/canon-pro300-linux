@@ -9,8 +9,9 @@ pkgrel=1
 pkgdesc="Native CUPS driver for the Canon imagePROGRAF PRO-300 (IVEC over the network)"
 arch=('x86_64' 'aarch64')
 license=('GPL-2.0-or-later')
-depends=('cups' 'libcupsfilters' 'python')
-makedepends=('gcc' 'pkgconf' '7zip' 'cabextract')
+depends=('cups' 'cups-filters' 'python')
+makedepends=('gcc' 'make' 'pkgconf' '7zip' 'cabextract')
+checkdepends=('python-pillow' 'python-numpy' 'imagemagick')
 optdepends=('avahi: network discovery of the printer')
 
 _src() { cd "$startdir/.."; }
